@@ -11,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/rooms")
+@CrossOrigin("http://localhost:3000")
 public class RoomController {
 
     private RoomRepository roomRepository;
@@ -20,18 +21,20 @@ public class RoomController {
     }
 
     //create room
-    @PostMapping("/{roomId}")
-    public ResponseEntity<?> createRoom(@RequestBody String roomId){
+    @PostMapping("/create")
+    public ResponseEntity<?> createRoom(@RequestBody String roomId) {
 
-        if(roomRepository.findByRoomId(roomId) != null){
-            //room is available
+        Room existingRoom = roomRepository.findByRoomId(roomId);
+
+        if (existingRoom != null) {
             return ResponseEntity.badRequest().body("Room Already Exist!");
         }
-        //create new room
+
         Room room = new Room();
         room.setRoomId(roomId);
 
         Room savedRoom = roomRepository.save(room);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(savedRoom);
     }
 
@@ -60,7 +63,7 @@ public class RoomController {
 
         //get message
         //pagination
-        List<Message> messages = room.getMessage();
+        List<Message> messages = room.getMessages();
         int start = Math.max(0, messages.size() - (page+1) * size);
         int end = Math.min(messages.size(), start+size);
 
